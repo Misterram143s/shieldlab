@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ShieldLab - see what BNB Chain knows about you, then shield it</title>
+<meta name="description" content="ShieldLab scans the public exposure of a BNB Chain address, creates a real AnomaPay pay address with a device passkey, and walks through what a shielded payment hides and what it still leaks." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0b90b'/%3E%3Cpath d='M16 7l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8v-6z' fill='%230b0d12'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Shield<span>Lab</span></div>
+    <div class="tag">AnomaPay onboarding + exposure lab for BNB Chain</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>Your BNB Chain address is a public diary.</h1>
+    <p class="sub">ShieldLab shows a stranger's-eye view of any BNB Chain address, then helps the same person step behind AnomaPay's shielded pool. Real reads from BNB Chain, real pay addresses, and a clearly labelled walkthrough of the shielded flow.</p>
+    <div class="badges">
+      <span class="badge live">live BNB Chain reads</span>
+      <span class="badge real">real AnomaPay pay addresses</span>
+      <span class="badge sim">transfer walkthrough is simulated</span>
+    </div>
+  </section>
+
+  <section class="card" id="scan">
+    <h2>1. Exposure scan</h2>
+    <p class="hint">Paste a BNB Chain address. Everything below is read straight from a public BSC node - the same view anyone gets by opening BscScan.</p>
+    <div class="row">
+      <input id="addr" placeholder="0x... BNB Chain address" spellcheck="false" autocomplete="off" />
+      <button id="scanBtn">Scan</button>
+    </div>
+    <div class="row small">
+      <button class="ghost" id="demoAddr">Use a busy demo address</button>
+      <span id="scanStatus" class="status"></span>
+    </div>
+    <div id="scanOut" hidden>
+      <div class="grid3">
+        <div class="stat"><b id="sBnb">-</b><span>BNB balance</span></div>
+        <div class="stat"><b id="sNonce">-</b><span>transactions sent</span></div>
+        <div class="stat"><b id="sBlock">-</b><span>block read</span></div>
+      </div>
+      <h3>Tokens anyone can see you hold</h3>
+      <table class="tokens"><thead><tr><th>Token</th><th>Contract</th><th class="r">Balance</th></tr></thead><tbody id="tokBody"></tbody></table>
+      <div class="verdict" id="verdict"></div>
+      <p class="hint">What this scan cannot see: the owner's name, their off-chain identity, or what they do on other chains. What it can see is enough to link every payment that address ever made.</p>
+    </div>
+  </section>
+
+  <section class="card" id="pay">
+    <h2>2. Your AnomaPay pay address</h2>
+    <p class="hint">A pay address is the shareable half of an AnomaPay identity: four public keys encoded into one string. It is created here, in this tab, by the official Anoma app SDK. Nothing is sent anywhere.</p>
+    <div class="row">
+      <button id="mkPasskey">Create with this device's passkey</button>
+      <button class="ghost" id="mkRandom">Create in-memory (no passkey)</button>
+    </div>
+    <div id="payOut" hidden>
+      <div class="payaddr"><code id="payAddr"></code></div>
+      <div class="row small">
+        <button class="ghost" id="copyPay">Copy</button>
+        <span id="payMode" class="status"></span>
+      </div>
+      <details>
+        <summary>Public keys inside this pay address</summary>
+        <pre id="payKeys"></pre>
+      </details>
+    </div>
+    <h3>Check someone else's pay address</h3>
+    <div class="row">
+      <input id="checkAddr" placeholder="Paste a pay address to validate it" spellcheck="false" autocomplete="off" />
+      <button id="checkBtn">Validate</button>
+    </div>
+    <div id="checkOut" class="status"></div>
+  </section>
+
+  <section class="card" id="flow">
+    <h2>3. What a shielded payment hides</h2>
+    <p class="hint"><strong>Simulated walkthrough.</strong> It moves no funds. It shows the difference between what BNB Chain publishes for a normal transfer and what the AnomaPay shielded pool publishes for the same three steps.</p>
+    <div class="steps">
+      <button class="stepbtn" data-step="0">Deposit</button>
+      <button class="stepbtn" data-step="1">Private transfer</button>
+      <button class="stepbtn" data-step="2">Withdraw</button>
+    </div>
+    <div class="views">
+      <div class="view public">
+        <h4>What the chain shows everyone</h4>
+        <ul id="pubView"></ul>
+      </div>
+      <div class="view private">
+        <h4>What only the people involved know</h4>
+        <ul id="privView"></ul>
+      </div>
+    </div>
+    <p class="leak" id="leakNote"></p>
+  </section>
+
+  <section class="card" id="checklist">
+    <h2>4. Pre-flight check before you shield</h2>
+    <p class="hint">Privacy fails at the edges, not in the pool. Tick these off before a real deposit; the card at the bottom is what to keep.</p>
+    <ul class="checks" id="checks"></ul>
+    <div class="cardmini">
+      <div class="row small"><button id="copyCard">Copy my privacy card</button><span id="cardStatus" class="status"></span></div>
+      <pre id="cardOut"></pre>
+    </div>
+  </section>
+
+  <section class="card honesty">
+    <h2>What is real here, and what is not</h2>
+    <ul>
+      <li><b>Real:</b> every balance, token contract and block number in section 1 is read live from a public BNB Chain node when you press Scan.</li>
+      <li><b>Real:</b> the pay address in section 2 is produced by <code>@anomaorg/anoma-app-sdk</code> in your browser, with a device passkey when the browser supports the WebAuthn PRF extension.</li>
+      <li><b>Not real:</b> section 3 moves no money. It is a teaching simulation of deposit, private transfer and withdrawal, written to show which facts stay public at each step.</li>
+      <li><b>Not real:</b> this build does not connect to the AnomaPay backend, does not hold funds and cannot sign a transfer. Deposits and transfers happen in the official AnomaPay app.</li>
+      <li><b>Honest provenance:</b> ShieldLab was built by an AI agent working under the entrant's direction. The entrant set the goal, reviewed the result and submits it as his entry.</li>
+    </ul>
+  </section>
+
+  <footer class="wrap">
+    <p>ShieldLab - open source, no accounts, no tracking, no wallet connection. BNB Privacy Hackathon entry, AnomaPay track.</p>
+  </footer>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
